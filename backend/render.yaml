@@ -1,0 +1,18 @@
+# Optional Blueprint for a repository containing this backend/ directory.
+# Use this only when creating a new service. Set the Blueprint path to backend/render.yaml.
+services:
+  - type: web
+    name: qmaze-tech-defuse-api
+    runtime: node
+    rootDir: backend
+    branch: main
+    plan: free
+    region: singapore
+    buildCommand: npm ci && npm test
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false

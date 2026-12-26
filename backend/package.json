@@ -1,0 +1,14 @@
+{
+  "name": "qmaze-tech-defuse-api",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "test": "node --test test/*.test.js",
+    "test:game": "node test/game-flow.mjs"
+  }
+}
