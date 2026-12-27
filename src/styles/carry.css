@@ -1,0 +1,153 @@
+.gamePick {
+  display: flex;
+  gap: 5px;
+  padding: 5px;
+  background: #181a1e;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin-bottom: 20px;
+  width: fit-content;
+  max-width: 100%;
+}
+.gamePick button {
+  border-color: transparent;
+  background: none;
+  color: var(--sub);
+  white-space: normal;
+  height: auto;
+  min-height: 38px;
+}
+.gamePick button[aria-pressed="true"] {
+  background: #ffb43118;
+  color: var(--amber);
+  border-color: #ffb43142;
+}
+.raceHero,
+.raceTools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.raceHero {
+  padding: clamp(18px, 3vw, 34px);
+  border-radius: 16px;
+  border: 1px solid #474337;
+  background:
+    radial-gradient(ellipse at right bottom, #4a3516aa, transparent 70%),
+    linear-gradient(110deg, #1b2025, #171718);
+  gap: 25px;
+}
+.raceHero > div:first-child,
+.raceTools h2 {
+  margin-right: auto;
+}
+.raceHero h1 {
+  font:
+    700 clamp(24px, 3vw, 38px) Space,
+    sans-serif;
+  margin: 5px 0;
+  overflow-wrap: anywhere;
+}
+.raceClock b {
+  display: block;
+  font: 600 32px var(--mono);
+  color: var(--amber);
+}
+.raceStats,
+.raceFields {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.raceStats .panel,
+.racePad,
+.raceBox {
+  padding: 20px;
+}
+.raceStats .panel,
+.carry small,
+.away {
+  color: var(--sub);
+  font-size: 13px;
+}
+.raceStats b {
+  display: block;
+  font:
+    600 30px Space,
+    sans-serif;
+  color: var(--white);
+  margin-top: 6px;
+}
+.raceBox {
+  display: grid;
+  gap: 14px;
+  overflow-wrap: anywhere;
+}
+.raceFields {
+  grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+  align-items: end;
+}
+.raceFields input {
+  display: block;
+  width: 100%;
+  margin-top: 9px;
+}
+.raceTools input {
+  width: min(100%, 230px);
+}
+.carry td,
+.carry th {
+  padding: 13px;
+}
+.carry progress {
+  display: block;
+  margin-top: 6px;
+  width: 90px;
+  height: 6px;
+  accent-color: var(--amber);
+}
+.crossed {
+  color: var(--green);
+}
+.carry a:hover,
+.raceBox a {
+  color: var(--amber);
+}
+.attempt {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 760px) {
+  .raceStats {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .gamePick button {
+    padding: 8px;
+    font-size: 12px;
+  }
+  .raceStats .panel {
+    padding: 14px;
+  }
+  .raceTools h2 {
+    width: 100%;
+  }
+}
+@media print {
+  .gamePick,
+  .carry button,
+  .carry input {
+    display: none !important;
+  }
+  .carry table {
+    font-size: 10px;
+  }
+  .carry td,
+  .carry th {
+    padding: 6px;
+  }
+}

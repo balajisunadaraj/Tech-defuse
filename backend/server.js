@@ -10,8 +10,21 @@ const routes = new Map([
   ["/wrong-attempt", ["wrong", "session_id", "event_id", "module_number"]],
   ["/session-abort", ["abort", "session_id", "event_id"]],
 ]);
+routes.set("/coffin/login", ["login", "team_id", "pin", "device_id"]);
+for (const cmd of ["join", "status", "start", "heartbeat", "state"])
+  routes.set("/coffin/" + cmd, [cmd, "session_id"]);
+for (const cmd of ["checkpoint", "finish", "abort", "penalty"])
+  routes.set("/coffin/" + cmd, [
+    cmd,
+    "session_id",
+    "event_id",
+    ...(cmd === "checkpoint" ? ["checkpoint"] : []),
+  ]);
 const codes = new Map(
   Object.entries({
+    team_full: 409,
+    front_only: 403,
+    invalid_checkpoint: 400,
     invalid_credentials: 401,
     invalid_token: 401,
     disabled: 403,
@@ -70,10 +83,10 @@ export function config(env) {
   return { url, key, origins };
 }
 
-// The server can only call two fixed game RPCs. No administrator keys or cookies.
+// The server can only call fixed game RPCs. No administrator keys or cookies.
 export function makeRpc({ url, key }, send = fetch) {
   return async (fn, params) => {
-    if (!["qmaze_login", "qmaze_play"].includes(fn))
+    if (!["qmaze_login", "qmaze_play", "carry_api"].includes(fn))
       throw new ApiError(500, "server_error");
     try {
       const resp = await send(url + "/rest/v1/rpc/" + fn, {
@@ -133,7 +146,10 @@ function gameplayPayload(obj, fields) {
   const payload = {};
   for (const field of fields) {
     const v = obj[field];
-    if (field === "module_number") {
+    if (field === "checkpoint") {
+      if (!Number.isInteger(v) || v < 1 || v > 10000)
+        throw new ApiError(400, "invalid_checkpoint");
+    } else if (field === "module_number") {
       if (!Number.isInteger(v) || v < 1 || v > 5)
         throw new ApiError(400, "invalid_module");
     } else if (typeof v !== "string" || !uuid.test(v)) {
@@ -179,7 +195,9 @@ export function createApi({ rpc, origins = new Set() }) {
         if (!target.startsWith("/") || target.startsWith("//"))
           throw new ApiError(400, "invalid_url");
         const { pathname, searchParams } = new URL(target, "http://localhost");
-        const health = ["/", "/health", "/ready"].includes(pathname);
+        const health = ["/", "/health", "/ready", "/coffin/ready"].includes(
+          pathname,
+        );
         const route = routes.get(pathname);
         if (!route && !health) throw new ApiError(404, "not_found");
         const methods = health
@@ -215,6 +233,19 @@ export function createApi({ rpc, origins = new Set() }) {
         )
           throw new ApiError(400, "unexpected_query");
         if (health) {
+          if (pathname === "/coffin/ready") {
+            const ok = await rpc("carry_api", {
+              cmd: "ready",
+              p: {},
+              bearer: null,
+            })
+              .then((x) => x.ok === true)
+              .catch(() => false);
+            return reply(ok ? 200 : 503, {
+              ok,
+              round1: ok ? "ready" : "check_migration_or_database",
+            });
+          }
           if (pathname === "/ready") {
             const ok = await ready();
             return reply(ok ? 200 : 503, {
@@ -242,6 +273,7 @@ export function createApi({ rpc, origins = new Set() }) {
         if (Object.keys(obj).some((k) => !fields.includes(k)))
           throw new ApiError(400, "unexpected_field");
         let result;
+        const carry = pathname.startsWith("/coffin/");
         if (action === "login") {
           const team =
             typeof obj.team_id === "string"
@@ -253,16 +285,32 @@ export function createApi({ rpc, origins = new Set() }) {
             !/^\d{8}$/.test(obj.pin)
           )
             throw new ApiError(400, "invalid_login_format");
-          result = await rpc("qmaze_login", {
-            p_team_id: team,
-            p_pin: obj.pin,
-          });
+          result = carry
+            ? await rpc("carry_api", {
+                cmd: action,
+                p: {
+                  team_id: team,
+                  pin: obj.pin,
+                  ...gameplayPayload(obj, ["device_id"]),
+                },
+                bearer: null,
+              })
+            : await rpc("qmaze_login", {
+                p_team_id: team,
+                p_pin: obj.pin,
+              });
         } else {
-          result = await rpc("qmaze_play", {
-            p_token: token,
-            action,
-            payload: gameplayPayload(obj, fields),
-          });
+          result = carry
+            ? await rpc("carry_api", {
+                cmd: action,
+                p: gameplayPayload(obj, fields),
+                bearer: token,
+              })
+            : await rpc("qmaze_play", {
+                p_token: token,
+                action,
+                payload: gameplayPayload(obj, fields),
+              });
         }
         if (result.error) {
           if (!codes.has(result.error))

@@ -1,3 +1,4 @@
+import { Carry } from "./pages/Carry";
 import { useState, useEffect, useRef } from "react";
 import {
   Routes,
@@ -96,8 +97,8 @@ function Login({ enter, showDemo, reason }) {
           <Logo />
           <ConsoleArt />
           <div>
-            <div className="eyebrow">ROUND 03</div>
-            <h1>TECH DEFUSE</h1>
+            <div className="eyebrow">INTERCOLLEGIATE EVENT</div>
+            <h1>QMAZE</h1>
             <p>
               Ayya Nadar Janaki Ammal College, Sivakasi
               <br />
@@ -110,7 +111,7 @@ function Login({ enter, showDemo, reason }) {
             <LockKeyhole size={23} />
           </div>
           <h1>Admin sign in</h1>
-          <p>Manage teams and monitor the round.</p>
+          <p>Manage teams and monitor both games.</p>
           <label>
             Email address
             <input
@@ -225,6 +226,9 @@ export default function App() {
 }
 
 function Workspace({ demo, leave }) {
+  const [carry, choose] = useState(
+    () => sessionStorage.getItem("round") === "carry",
+  );
   const app = useCompetition(demo),
     { data, now, error, connected, refresh, sync, loading } = app;
   const loc = useLocation();
@@ -319,11 +323,13 @@ function Workspace({ demo, leave }) {
                 <NavLink to={path} end={i === 0} onClick={() => setMenu(false)}>
                   <Icon size={19} />
                   {name}
-                  {i === 2 && teams.some((r) => r.status === "playing") && (
-                    <span className="navCount">
-                      {teams.filter((r) => r.status === "playing").length}
-                    </span>
-                  )}
+                  {!carry &&
+                    i === 2 &&
+                    teams.some((r) => r.status === "playing") && (
+                      <span className="navCount">
+                        {teams.filter((r) => r.status === "playing").length}
+                      </span>
+                    )}
                 </NavLink>
               </div>
             ))}
@@ -452,6 +458,22 @@ function Workspace({ demo, leave }) {
             </div>
           </header>
           <div className="content">
+            <div className="gamePick" role="group" aria-label="Choose game">
+              {["01 · Don't Drop the Body", "03 · Tech Defuse"].map(
+                (name, i) => (
+                  <button
+                    key={name}
+                    aria-pressed={carry === (i === 0)}
+                    onClick={() => {
+                      choose(!i);
+                      sessionStorage.setItem("round", i ? "tech" : "carry");
+                    }}
+                  >
+                    {name}
+                  </button>
+                ),
+              )}
+            </div>
             {error && (
               <div className="notice error" role="alert">
                 <TriangleAlert size={18} />
@@ -459,16 +481,20 @@ function Workspace({ demo, leave }) {
                 <button onClick={refresh}>Retry</button>
               </div>
             )}
-            <Routes>
-              <Route path="/" element={<Overview />} />
-              <Route path="/participants" element={<Teams />} />
-              <Route path="/participants/:id" element={<Details />} />
-              <Route path="/live" element={<Teams live />} />
-              <Route path="/leaderboard" element={<Records />} />
-              <Route path="/results" element={<Records results />} />
-              <Route path="/settings" element={<EventSettings />} />
-              <Route path="*" element={<Navigate replace to="/" />} />
-            </Routes>
+            {carry ? (
+              <Carry />
+            ) : (
+              <Routes>
+                <Route path="/" element={<Overview />} />
+                <Route path="/participants" element={<Teams />} />
+                <Route path="/participants/:id" element={<Details />} />
+                <Route path="/live" element={<Teams live />} />
+                <Route path="/leaderboard" element={<Records />} />
+                <Route path="/results" element={<Records results />} />
+                <Route path="/settings" element={<EventSettings />} />
+                <Route path="*" element={<Navigate replace to="/" />} />
+              </Routes>
+            )}
           </div>
         </main>
         {dialog && <Actions dialog={dialog} close={() => setDialog(null)} />}
