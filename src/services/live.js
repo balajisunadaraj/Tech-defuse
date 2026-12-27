@@ -11,8 +11,14 @@ export const client =
     ? createClient(url, publicKey, { auth: { detectSessionInUrl: false } })
     : null;
 export async function command(task, payload = {}) {
-  const { data, error } = await client.rpc("qmaze_admin", { task, payload });
+  const { chosen_pin, ...team } = payload;
+  const manual = chosen_pin !== undefined;
+  const { data, error } = manual
+    ? await client.rpc("qmaze_custom_pin", { task, payload: team, chosen_pin })
+    : await client.rpc("qmaze_admin", { task, payload });
   if (error) {
+    if (manual && error.code === "PGRST202")
+      throw Error("Install the custom PIN SQL update in Supabase first.");
     if (error.code === "23505") throw Error("Team ID already in use.");
     if (error.code === "PGRST202")
       throw Error("Run the QMAZE setup SQL in Supabase first.");
@@ -20,7 +26,7 @@ export async function command(task, payload = {}) {
       throw Error("This account is not a QMAZE administrator.");
     throw Error(error.message);
   }
-  return data;
+  return manual ? { ...data, pin: chosen_pin } : data;
 }
 async function all(table) {
   let items = [];

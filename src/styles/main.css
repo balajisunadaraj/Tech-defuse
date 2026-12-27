@@ -1913,3 +1913,26 @@ dialog form h3 {
     width: 100%;
   }
 }
+
+.pinChoice {
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  margin: 16px 0;
+}
+.pinChoice legend { color: #d2d6df; font-size: .9rem; font-weight: 500; }
+.pinOptions, .pinFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 10px 0 14px;
+}
+.pinOptions button[aria-pressed="true"] {
+  border-color: #e6b442;
+  background: #fac24112;
+  color: #ffcf63;
+}
+.pinFields label { min-width: 0; }
+@media (max-width: 440px) {
+  .pinFields, .pinOptions { grid-template-columns: 1fr; }
+}

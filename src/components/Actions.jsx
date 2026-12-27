@@ -56,6 +56,9 @@ export function Actions({ dialog, close }) {
     [busy, setBusy] = useState(false),
     [creds, setCreds] = useState(null),
     [copied, setCopied] = useState(false);
+  const [custom, setCustom] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const canSetPin = type === "create" || type === "pin";
   const form = type === "create" || type === "edit";
   const [title, desc] = text[type];
   const suggested = () => {
@@ -68,10 +71,13 @@ export function Actions({ dialog, close }) {
   };
   async function save(e) {
     e.preventDefault();
-    const payload = options?.payload || {};
+    if (busy) return;
+    const payload = { ...options?.payload };
     if (team) payload.id = team.id;
     if (form) {
-      for (let [key, value] of new FormData(e.target)) {
+      const values = new FormData(e.currentTarget);
+      for (const [key] of fields) {
+        const value = values.get(key) ?? "";
         payload[key] = value.trim();
         if (!payload[key]) {
           setError("Fill in all the fields.");
@@ -79,6 +85,15 @@ export function Actions({ dialog, close }) {
         }
       }
       payload.team_id = payload.team_id.toUpperCase();
+    }
+    if (canSetPin && custom) {
+      const data = new FormData(e.currentTarget);
+      const pin = data.get("chosen_pin");
+      if (!/^[0-9]{8}$/.test(pin))
+        return setError("Enter exactly eight digits.");
+      if (pin !== data.get("confirm_pin"))
+        return setError("The PINs do not match.");
+      payload.chosen_pin = pin;
     }
     setBusy(true);
     setError("");
@@ -192,6 +207,51 @@ export function Actions({ dialog, close }) {
                 </label>
               ))}
             </div>
+          )}
+          {canSetPin && (
+            <fieldset className="pinChoice" disabled={busy}>
+              <legend>Team access PIN</legend>
+              <div className="pinOptions">
+                {[false, true].map((manual) => (
+                  <button
+                    type="button"
+                    key={String(manual)}
+                    aria-pressed={custom === manual}
+                    onClick={() => {
+                      setCustom(manual);
+                      setVisible(false);
+                      setError("");
+                    }}
+                  >
+                    {manual ? "Set custom PIN" : "Auto-generate"}
+                  </button>
+                ))}
+              </div>
+              {custom && (
+                <>
+                  <div className="pinFields">
+                    {["chosen_pin", "confirm_pin"].map((key, i) => (
+                      <label key={key}>
+                        {i ? "Confirm PIN" : "New PIN"}
+                        <input
+                          name={key}
+                          type={visible ? "text" : "password"}
+                          inputMode="numeric"
+                          autoComplete="new-password"
+                          required
+                          pattern="[0-9]{8}"
+                          title="Enter exactly eight digits"
+                          placeholder="8 digits"
+                        />
+                      </label>
+                    ))}
+                  </div>
+                  <button type="button" onClick={() => setVisible(!visible)}>
+                    {visible ? "Hide PINs" : "Show PINs"}
+                  </button>
+                </>
+              )}
+            </fieldset>
           )}
           {error && (
             <p className="error" role="alert">

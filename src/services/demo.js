@@ -191,7 +191,7 @@ function stop(d, s, status, description, at = Date.now()) {
     created_at: iso(at),
   });
 }
-export function changeDemo(task, p) {
+export function changeDemo(task, { chosen_pin, ...p }) {
   const d = sample(),
     t = d.teams.find((a) => a.id === p.id);
   if (
@@ -209,10 +209,12 @@ export function changeDemo(task, p) {
     result = {
       ...result,
       team_id: t?.team_id || p.team_id,
-      pin: String(crypto.getRandomValues(new Uint32Array(1))[0] % 1e8).padStart(
-        8,
-        "0",
-      ),
+      pin:
+        chosen_pin ??
+        String(crypto.getRandomValues(new Uint32Array(1))[0] % 1e8).padStart(
+          8,
+          "0",
+        ),
     };
   if (task === "edit") Object.assign(t, p);
   if (task === "enable" || task === "disable") t.is_active = task === "enable";
