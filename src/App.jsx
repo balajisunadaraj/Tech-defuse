@@ -459,7 +459,7 @@ function Workspace({ demo, leave }) {
           </header>
           <div className="content">
             <div className="gamePick" role="group" aria-label="Choose game">
-              {["01 · Don't Drop the Body", "03 · Tech Defuse"].map(
+              {["01 · Don't Drop the Body", "02 · Tech Defuse"].map(
                 (name, i) => (
                   <button
                     key={name}

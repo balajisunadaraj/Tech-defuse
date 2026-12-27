@@ -47,7 +47,7 @@ function Banner() {
       <div className="wires" />
       <div className="bannerCopy">
         <div className="round">
-          <span className="stripes" /> ROUND 03 <i />{" "}
+          <span className="stripes" /> ROUND 02 <i />{" "}
           <span className={active ? "on" : ""}>
             <span className="dot" />
             {active
