@@ -41,26 +41,24 @@ function demoData(teams, now) {
     config,
     now: iso(0),
     events: [],
-    runs: teams
-      .slice(0, 6)
-      .map((t, i) => ({
-        team: t.id,
-        session_id: t.id,
-        current_run: true,
-        created: iso(500),
-        status: i < 2 ? "completed" : i === 5 ? "waiting" : "playing",
-        started: i === 5 ? null : config.started,
-        deadline: config.deadline,
-        finished: i < 2 ? iso(90 - i * 60) : null,
-        front_seen: iso(0),
-        back_seen: i === 5 ? null : iso(i === 4 ? 75 : 2),
-        front_done: i < 2,
-        back_done: i < 2,
-        checkpoint: i === 5 ? 0 : Math.min(6, 7 - i),
-        total: 6,
-        falls: i % 3,
-        cap: 10,
-      })),
+    runs: teams.slice(0, 6).map((t, i) => ({
+      team: t.id,
+      session_id: t.id,
+      current_run: true,
+      created: iso(500),
+      status: i < 2 ? "completed" : i === 5 ? "waiting" : "playing",
+      started: i === 5 ? null : config.started,
+      deadline: config.deadline,
+      finished: i < 2 ? iso(90 - i * 60) : null,
+      front_seen: iso(0),
+      back_seen: i === 5 ? null : iso(i === 4 ? 75 : 2),
+      front_done: i < 2,
+      back_done: i < 2,
+      checkpoint: i === 5 ? 0 : Math.min(6, 7 - i),
+      total: 6,
+      falls: i % 3,
+      cap: 10,
+    })),
   };
 }
 function csv(list) {
@@ -226,7 +224,7 @@ export function Carry() {
           </div>
           <h1>{c.title}</h1>
           <p>
-            Two players per team · {c.max_falls} fall limit ·{" "}
+            Two players per team ·{" "}
             {c.checkpoints ? c.checkpoints + " checkpoints" : "Checkpoints off"}
           </p>
         </div>
@@ -262,6 +260,7 @@ export function Carry() {
             e.preventDefault();
             const p = Object.fromEntries(new FormData(e.currentTarget));
             p.duration *= 60;
+            p.max_falls = c.max_falls; // Legacy admin RPC parameter
             send("settings", p, "Save these Round 1 settings?");
           }}
         >
@@ -271,30 +270,27 @@ export function Carry() {
             checkpoint tracking.
           </p>
           <fieldset disabled={disabled || live} className="raceFields">
-            {["title", "round_no", "duration", "max_falls", "checkpoints"].map(
-              (key, i) => (
-                <label key={key}>
-                  {
-                    [
-                      "Game title",
-                      "Round number",
-                      "Duration (minutes)",
-                      "Maximum falls",
-                      "Total checkpoints",
-                    ][i]
-                  }
-                  <input
-                    name={key}
-                    type={i ? "number" : "text"}
-                    min={i === 4 ? 0 : 1}
-                    max={[60, 99, 180, 100, 10000][i]}
-                    maxLength={60}
-                    required
-                    defaultValue={i === 2 ? c.duration / 60 : c[key]}
-                  />
-                </label>
-              ),
-            )}
+            {["title", "round_no", "duration", "checkpoints"].map((key, i) => (
+              <label key={key}>
+                {
+                  [
+                    "Game title",
+                    "Round number",
+                    "Duration (minutes)",
+                    "Total checkpoints",
+                  ][i]
+                }
+                <input
+                  name={key}
+                  type={i ? "number" : "text"}
+                  min={i === 3 ? 0 : 1}
+                  max={[60, 99, 180, 10000][i]}
+                  maxLength={60}
+                  required
+                  defaultValue={i === 2 ? c.duration / 60 : c[key]}
+                />
+              </label>
+            ))}
             <button className="primary">Save settings</button>
           </fieldset>
           {live && <p>End this round before changing its settings.</p>}
@@ -445,9 +441,7 @@ export function Carry() {
                             </>
                           )}
                         </td>
-                        <td>
-                          {r.falls} / {r.started ? r.cap : c.max_falls}
-                        </td>
+                        <td>{r.falls}</td>
                         <td className="mono">{duration(spent)}</td>
                       </tr>
                     ))}

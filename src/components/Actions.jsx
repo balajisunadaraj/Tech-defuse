@@ -34,7 +34,7 @@ const text = {
   ],
   settings: [
     "Save settings",
-    "These changes apply to new attempts. Existing timers and penalty limits stay the same.",
+    "These changes apply to new attempts. Existing timers stay the same.",
   ],
   restore: [
     "Reset demo",

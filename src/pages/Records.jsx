@@ -331,7 +331,7 @@ export function Details() {
               {[
                 ["Progress", <Progress n={s.completed_modules} />],
                 ["Score", s.total_score + " / 500"],
-                ["Penalties", s.penalty_count + " / " + s.penalty_limit],
+                ["Penalties", String(s.penalty_count)],
                 ["Connection", s.is_official ? <Connection t={t} /> : "—"],
                 ["Started", stamp(s.started_at)],
                 ["Finished", stamp(s.finished_at)],

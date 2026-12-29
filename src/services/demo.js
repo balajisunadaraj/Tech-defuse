@@ -77,7 +77,7 @@ export function seed() {
         ? "playing"
         : i < 19
           ? "completed"
-          : ["time_expired", "penalty_limit_reached", "aborted"][i - 19];
+          : ["time_expired", "time_expired", "aborted"][i - 19];
     const finished = status !== "playing";
     const finish =
       now -
@@ -101,7 +101,7 @@ export function seed() {
       is_official: true,
       attempt_number: 1,
       duration_seconds: 900,
-      penalty_limit: 10,
+      penalty_limit: null,
       last_seen_at: iso(finish - (i === 5 ? 48000 : 0)),
     });
     const add = (type, description, at, num) =>
@@ -154,7 +154,6 @@ export function seed() {
         {
           completed: "Defused all modules",
           aborted: "Aborted the attempt",
-          penalty_limit_reached: "Penalty limit reached",
           time_expired: "Time expired",
         }[status],
         finish,

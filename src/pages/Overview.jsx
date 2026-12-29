@@ -72,7 +72,7 @@ function Banner() {
           <i />
           <span>
             <ShieldAlert />
-            {cfg.maximum_penalties} penalties
+            Penalties tracked
           </span>
         </div>
       </div>

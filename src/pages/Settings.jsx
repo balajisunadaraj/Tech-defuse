@@ -23,8 +23,9 @@ function SettingsForm({ cfg, action, demo }) {
     e.preventDefault();
     let p = Object.fromEntries(new FormData(e.currentTarget));
     opts.forEach(([key]) => (p[key] = !!p[key]));
+    // Preserve the legacy settings field for older admin RPCs.
+    p.maximum_penalties = cfg.maximum_penalties;
     for (let k of [
-      "maximum_penalties",
       "heartbeat_seconds",
       "stale_seconds",
       "game_duration_seconds",
@@ -115,17 +116,6 @@ function SettingsForm({ cfg, action, demo }) {
               />
             </label>
             <label>
-              Penalty limit
-              <input
-                required
-                type="number"
-                min={1}
-                max={100}
-                name="maximum_penalties"
-                defaultValue={cfg.maximum_penalties}
-              />
-            </label>
-            <label>
               Heartbeat interval in seconds
               <input
                 required
@@ -168,7 +158,7 @@ function SettingsForm({ cfg, action, demo }) {
           ))}
           <p>
             Five modules × 100 marks. Penalties never reduce marks. Changes to
-            duration and penalty limit apply to new attempts.
+            duration apply to new attempts.
           </p>
           {error && (
             <div className="error" role="alert">

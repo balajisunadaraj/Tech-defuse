@@ -49,6 +49,15 @@ try {
   );
   await db.exec(migration);
   await db.exec(migration);
+  const unlimited = readFileSync(
+    new URL(
+      "../../supabase/migrations/UnlimitedPenalties.sql",
+      import.meta.url,
+    ),
+    "utf8",
+  );
+  await db.exec(unlimited);
+  await db.exec(unlimited);
   await db.exec(`set role authenticated; set test.uid='${uid}';`);
   const admin = (task, p = {}) =>
     run("select public.qmaze_admin($1,$2) as value", [task, p]);
@@ -119,7 +128,23 @@ try {
   assert.equal(back.session_id, front.session_id);
   assert.equal((await join(uuid(), 409)).error, "team_full");
   await act(old, "state", {}, 401);
-  await call("/session-start", { request_id: uuid() }, tech);
+  const game = await call("/session-start", { request_id: uuid() }, tech);
+  const report = (path, module_number) =>
+    call(
+      path,
+      { session_id: game.session_id, event_id: uuid(), module_number },
+      tech,
+    );
+  for (let i = 1; i <= 15; i++) {
+    const state = await report("/wrong-attempt", 1);
+    assert.equal(state.penalty_count, i);
+    assert.equal(state.status, "playing");
+    assert.equal(state.penalty_limit, null);
+  }
+  for (let n = 1; n <= 5; n++) {
+    const result = await report("/module-complete", n);
+    if (n === 5) assert.equal(result.status, "completed");
+  }
   assert.equal((await act(front, "start")).status, "waiting");
   await manage("settings", {
     duration: 1200,
@@ -150,16 +175,17 @@ try {
     (await join(uuid(), 200, b)).deadline,
     (await act(front, "state")).deadline,
   );
-  await act(other, "penalty", { event_id: uuid() });
-  assert.equal(
-    (await act(other, "penalty", { event_id: uuid() })).status,
-    "penalty_limit_reached",
-  );
+  for (let i = 1; i <= 15; i++) {
+    const state = await act(other, "penalty", { event_id: uuid() });
+    assert.equal(state.status, "playing");
+    assert.equal(state.falls, i);
+    assert.equal(state.cap, null);
+  }
   await manage("reset", { id: front.team, session_id: front.session_id });
   await act(front, "heartbeat", {}, 401);
   assert.equal((await manage("read")).runs.length, 2);
   await manage("end");
-  console.log("Round 1 passed");
+  console.log("Unlimited penalties passed in both games");
 } finally {
   app.close();
   await db.close();
