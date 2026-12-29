@@ -319,7 +319,8 @@ export function Carry() {
           {who && (
             <section className="panel raceBox">
               <h2>
-                {who.t.team_name} · {who.t.team_id}
+                {who.t.team_name !== who.t.team_id && who.t.team_name + " · "}
+                {who.t.team_id}
               </h2>
               <p>
                 {who.t.participant_one} &amp; {who.t.participant_two} ·{" "}

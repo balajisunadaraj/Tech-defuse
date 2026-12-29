@@ -42,7 +42,7 @@ const text = {
   ],
   activity: ["Recent activity", ""],
 };
-const fields = [
+const teamFields = [
   ["team_id", "Team ID", 24, "QM-025"],
   ["team_name", "Team name", 80, "Team name"],
   ["participant_one", "Participant 1", 100, "Full name"],
@@ -60,6 +60,10 @@ export function Actions({ dialog, close }) {
   const [visible, setVisible] = useState(false);
   const canSetPin = type === "create" || type === "pin";
   const form = type === "create" || type === "edit";
+  const hasName = type === "edit" && team.team_name !== team.team_id;
+  const fields = hasName
+    ? teamFields
+    : teamFields.filter(([key]) => key !== "team_name");
   const [title, desc] = text[type];
   const suggested = () => {
     let n = teams.length + 1,
@@ -85,6 +89,8 @@ export function Actions({ dialog, close }) {
         }
       }
       payload.team_id = payload.team_id.toUpperCase();
+      // Both game logins require a nonempty display name.
+      if (!hasName) payload.team_name = payload.team_id;
     }
     if (canSetPin && custom) {
       const data = new FormData(e.currentTarget);
@@ -178,12 +184,13 @@ export function Actions({ dialog, close }) {
         <form onSubmit={save}>
           {team && !form && (
             <h3>
-              {team.team_name} · {team.team_id}
+              {team.team_name !== team.team_id && team.team_name + " · "}
+              {team.team_id}
             </h3>
           )}
           <p>{desc}</p>
           {form && (
-            <div className="formGrid">
+            <div className={hasName ? "formGrid" : "formGrid idOnly"}>
               {fields.map(([key, name, max, ph]) => (
                 <label key={key}>
                   {name}

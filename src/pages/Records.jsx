@@ -263,7 +263,9 @@ export function Details() {
       <Panel classes="teamInfo">
         <div>
           <div className="inline">
-            <span className="mono amber">{t.team_id}</span>
+            {t.team_name !== t.team_id && (
+              <span className="mono amber">{t.team_id}</span>
+            )}
             <span className="quiet">
               {t.is_active ? "Enabled" : "Disabled"}
             </span>

@@ -69,7 +69,9 @@ export function Team({ t, small = false }) {
   return (
     <Link className="team" to={"/participants/" + t.id}>
       <span>{t.team_name}</span>
-      {!small && <small className="mono">{t.team_id}</small>}
+      {!small && t.team_name !== t.team_id && (
+        <small className="mono">{t.team_id}</small>
+      )}
     </Link>
   );
 }

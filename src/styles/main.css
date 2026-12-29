@@ -1085,6 +1085,7 @@ td .team {
   gap: 20px;
   margin: 12px 0 24px;
 }
+.formGrid.idOnly label:first-child,
 .formGrid label:last-child {
   grid-column: 1/-1;
 }
